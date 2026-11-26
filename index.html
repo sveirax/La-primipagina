@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>La Primipágina</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>La Primipágina</h1>
+    <p>Guía para estudiantes de primer semestre de Ciencias de la Computación, UNAL</p>
+  </header>
+
+  <section>
+    <h2>Antes de empezar</h2>
+    <p>¿Debes cursar Matemáticas básicas para nivelar?</p>
+    <label><input type="radio" name="nivelacion" onchange="cambiarNivelacion('no')" checked> No</label>
+    <label><input type="radio" name="nivelacion" onchange="cambiarNivelacion('si')"> Sí</label>
+  </section>
+
+  <section>
+    <h2>Créditos</h2>
+    <p>Un crédito son 48 horas de trabajo en el semestre, unas 3 por semana. Marca las materias del primer semestre:</p>
+    <div id="materias-primer-semestre"></div>
+    <p>Total: <strong id="creditos">0</strong> créditos, <strong id="horas">0</strong> horas por semana</p>
+  </section>
+
+  <section>
+    <h2>Mapa de materias</h2>
+    <p>Toca una materia disponible para aprobarla y desbloquear las siguientes.</p>
+    <div id="mapa"></div>
+    <button onclick="reiniciar()">Reiniciar</button>
+  </section>
+
+  <section>
+    <h2>Notas y promedio</h2>
+    <p>Escribe la nota de cada materia (de 0.0 a 5.0). Con 3.0 o más se aprueba. El promedio es ponderado por créditos.</p>
+    <p>Promedio acumulado: <strong id="acumulado">-</strong></p>
+    <div id="notas"></div>
+    <h3>Materias pendientes</h3>
+    <ul id="pendientes"></ul>
+  </section>
+
+  <section>
+    <h2>Enlaces</h2>
+    <ul>
+      <li><a href="https://unal.edu.co" target="_blank">Universidad Nacional de Colombia</a></li>
+      <li><a href="https://bogota.unal.edu.co" target="_blank">Sede Bogotá</a></li>
+      <li><a href="https://sia.bogota.unal.edu.co" target="_blank">SIA (inscripción de materias)</a></li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Videotutoriales</h2>
+    <ul>
+      <li><a href="#" target="_blank">Cómo funcionan los créditos</a></li>
+      <li><a href="#" target="_blank">Cómo inscribir materias en el SIA</a></li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Taller de práctica</h2>
+    <p><strong>1. ¿Cuántas horas equivale un crédito?</strong></p>
+    <label><input type="radio" name="p1" value="mal"> 16</label>
+    <label><input type="radio" name="p1" value="bien"> 48</label>
+    <label><input type="radio" name="p1" value="mal"> 100</label>
+
+    <p><strong>2. El binario 101 en decimal es:</strong></p>
+    <label><input type="radio" name="p2" value="mal"> 4</label>
+    <label><input type="radio" name="p2" value="bien"> 5</label>
+    <label><input type="radio" name="p2" value="mal"> 6</label>
+
+    <p><button onclick="calificar()">Ver resultado</button></p>
+    <p id="resultado"></p>
+  </section>
+
+  <script src="script.js"></script>
+</body>
+</html>
