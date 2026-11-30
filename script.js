@@ -3,11 +3,11 @@
 // matbas solo aparece si el estudiante debe nivelar (soloNivelacion)
 // necesitaNivelacion: la materia exige matbas cuando el estudiante nivela
 // los 4 créditos de matbas son un supuesto, confirmar en el SIA
-var materias = [
+// materias fijas de la malla. las de libre elección y la cátedra se agregan en armarMaterias
+var baseMaterias = [
   { id: "matbas", nombre: "Matemáticas básicas (nivelación)", creditos: 4, semestre: 1, prereq: [], soloNivelacion: true },
   { id: "fundmat", nombre: "Fundamentos de matemáticas", creditos: 4, semestre: 1, prereq: [], necesitaNivelacion: true },
   { id: "calcdif", nombre: "Cálculo diferencial", creditos: 4, semestre: 1, prereq: [], necesitaNivelacion: true },
-  { id: "libre", nombre: "Libre elección", creditos: 4, semestre: 1, prereq: [] },
   { id: "intro", nombre: "Introducción a la computación y la programación", creditos: 3, semestre: 1, prereq: [] },
 
   { id: "sistnum", nombre: "Sistemas numéricos", creditos: 4, semestre: 2, prereq: [] },
@@ -31,26 +31,30 @@ var materias = [
   { id: "teoria", nombre: "Introducción a la teoría de la computación", creditos: 4, semestre: 5, prereq: ["conjuntos"] },
   { id: "elem", nombre: "Elementos de computador", creditos: 3, semestre: 5, prereq: ["intro"] },
 
-  { id: "libre2", nombre: "Libre elección", creditos: 4, semestre: 6, prereq: [] },
   { id: "optmat2", nombre: "Optativa matemáticas y estructuras discretas", creditos: 4, semestre: 6, prereq: [] },
   { id: "optapl2", nombre: "Optativa de computación aplicada", creditos: 3, semestre: 6, prereq: [] },
   { id: "optalg", nombre: "Optativa algoritmos y teoría de la computación", creditos: 3, semestre: 6, prereq: [] },
   { id: "so", nombre: "Sistemas operativos", creditos: 3, semestre: 6, prereq: ["elem"] },
 
-  { id: "libre3", nombre: "Libre elección", creditos: 4, semestre: 7, prereq: [] },
   { id: "numerico", nombre: "Análisis numérico I", creditos: 4, semestre: 7, prereq: ["intro"] },
-  { id: "libre4", nombre: "Libre elección", creditos: 4, semestre: 7, prereq: [] },
   { id: "optseg1", nombre: "Optativa seguridad de información y codificación", creditos: 4, semestre: 7, prereq: [] },
 
-  { id: "libre5", nombre: "Libre elección", creditos: 4, semestre: 8, prereq: [] },
   { id: "optcien", nombre: "Optativa computación científica", creditos: 3, semestre: 8, prereq: [] },
-  { id: "libre6", nombre: "Libre elección", creditos: 4, semestre: 8, prereq: [] },
   { id: "optseg2", nombre: "Optativa seguridad de información y codificación", creditos: 3, semestre: 8, prereq: [] },
   { id: "optso", nombre: "Optativa sistemas operativos, de cómputo y compiladores", creditos: 3, semestre: 8, prereq: [] },
 
   { id: "tesis", nombre: "Trabajo de grado", creditos: 8, semestre: 9, prereq: [] },
-  { id: "libre7", nombre: "Libre elección", creditos: 4, semestre: 9, prereq: [] }
 ];
+
+// libre elección: lista de créditos por semestre, un número por materia. el estudiante lo puede cambiar
+// valores iniciales: los de la malla, menos el semestre 1, donde la cátedra ocupa el lugar de la libre elección
+var libres = { 1: [], 2: [], 3: [], 4: [], 5: [], 6: [4], 7: [4, 4], 8: [4, 4], 9: [4] };
+var CREDITOS_LIBRE = 28;
+var cursaCatedra = true;
+var materias = [];
+
+// la cátedra cuenta como libre elección pero no entra al promedio: solo sale aprobada o reprobada
+var catedra = { id: "catedra", nombre: "Cátedra de inducción a la vida universitaria", creditos: 2, semestre: 1, prereq: [], libre: true, sinPromedio: true, soloCatedra: true };
 
 var aprobadas = [];
 var nivela = false;
@@ -60,7 +64,114 @@ var NOTA_MINIMA = 3.0;
 
 // una materia se muestra, salvo matbas cuando el estudiante no nivela
 function visible(materia) {
-  return !materia.soloNivelacion || nivela;
+  if (materia.soloNivelacion && !nivela) {
+    return false;
+  }
+  if (materia.soloCatedra && !cursaCatedra) {
+    return false;
+  }
+  return true;
+}
+
+// arma la lista completa: materias fijas, cátedra y las de libre elección que eligió el estudiante
+function armarMaterias() {
+  materias = baseMaterias.slice();
+  materias.push(catedra);
+  for (var s = 1; s <= 9; s++) {
+    for (var k = 0; k < libres[s].length; k++) {
+      materias.push({
+        id: "libre-" + s + "-" + (k + 1),
+        nombre: "Libre elección " + (k + 1) + " (" + libres[s][k] + " créditos)",
+        creditos: libres[s][k],
+        semestre: s,
+        prereq: [],
+        libre: true
+      });
+    }
+  }
+}
+
+// quita notas y aprobadas de materias que ya no existen, por ejemplo una libre elección que se quitó
+function limpiarEstado() {
+  var ids = materias.map(function (m) { return m.id; });
+  aprobadas = aprobadas.filter(function (id) { return ids.includes(id); });
+  for (var id in notas) {
+    if (!ids.includes(id)) {
+      delete notas[id];
+    }
+  }
+}
+
+function redibujarTodo() {
+  armarMaterias();
+  limpiarEstado();
+  dibujarCreditos();
+  dibujarMapa();
+  dibujarNotas();
+  resumenLibres();
+}
+
+function cambiarCatedra(respuesta) {
+  cursaCatedra = (respuesta == "si");
+  if (!cursaCatedra) {
+    delete notas["catedra"];
+    aprobadas = aprobadas.filter(function (id) { return id != "catedra"; });
+  }
+  redibujarTodo();
+}
+
+function cambiarCantidadLibres(semestre, texto) {
+  var cantidad = Number(texto);
+  while (libres[semestre].length < cantidad) {
+    libres[semestre].push(4);
+  }
+  while (libres[semestre].length > cantidad) {
+    libres[semestre].pop();
+  }
+  dibujarLibres();
+  redibujarTodo();
+}
+
+function cambiarCreditosLibre(semestre, posicion, casilla) {
+  var creditos = parseInt(casilla.value);
+  if (isNaN(creditos) || creditos < 1 || creditos > 10) {
+    casilla.value = libres[semestre][posicion];
+    return;
+  }
+  libres[semestre][posicion] = creditos;
+  redibujarTodo();
+}
+
+// tabla para elegir cuántas materias de libre elección hay por semestre y sus créditos
+function dibujarLibres() {
+  var html = "<table><tr><th>Semestre</th><th>Materias</th><th>Créditos de cada una</th></tr>";
+  for (var s = 1; s <= 9; s++) {
+    var opciones = "";
+    for (var n = 0; n <= 3; n++) {
+      var marca = "";
+      if (libres[s].length == n) {
+        marca = " selected";
+      }
+      opciones += '<option value="' + n + '"' + marca + ">" + n + "</option>";
+    }
+    var casillas = "";
+    for (var k = 0; k < libres[s].length; k++) {
+      casillas += '<input type="number" min="1" max="10" value="' + libres[s][k] + '" onchange="cambiarCreditosLibre(' + s + ", " + k + ', this)"> ';
+    }
+    html += "<tr><td>" + s + '</td><td><select onchange="cambiarCantidadLibres(' + s + ', this.value)">' + opciones + "</select></td><td>" + casillas + "</td></tr>";
+  }
+  html += "</table>";
+  document.getElementById("libres").innerHTML = html;
+}
+
+function resumenLibres() {
+  var total = 0;
+  for (var i = 0; i < materias.length; i++) {
+    if (materias[i].libre && visible(materias[i])) {
+      total += materias[i].creditos;
+    }
+  }
+  document.getElementById("resumen-libres").textContent = "Créditos de libre elección: " + total + " de " + CREDITOS_LIBRE + " que pide la malla.";
 }
 
 // una materia depende de la nivelación si exige matbas o si algún prerrequisito suyo depende
@@ -193,7 +304,7 @@ function promedio(lista) {
   var creditos = 0;
   for (var i = 0; i < lista.length; i++) {
     var nota = notas[lista[i].id];
-    if (nota !== undefined) {
+    if (nota !== undefined && !lista[i].sinPromedio) {
       suma += nota * lista[i].creditos;
       creditos += lista[i].creditos;
     }
@@ -221,8 +332,15 @@ function dibujarNotas() {
       if (notas[m.id] !== undefined) {
         valor = notas[m.id];
       }
-      filas += "<tr><td>" + m.nombre + "</td><td>" + m.creditos + "</td>" +
-        '<td><input type="number" min="0" max="5" step="0.1" value="' + valor + '" onchange="guardarNota(\'' + m.id + '\', this)"></td>' +
+      var celda = '<input type="number" min="0" max="5" step="0.1" value="' + valor + '" onchange="guardarNota(\'' + m.id + '\', this)">';
+      if (m.sinPromedio) {
+        var ap = "";
+        var rep = "";
+        if (notas[m.id] === 5) { ap = " selected"; }
+        if (notas[m.id] === 0) { rep = " selected"; }
+        celda = '<select onchange="guardarResultado(\'' + m.id + '\', this.value)"><option value="">Sin resultado</option><option value="ap"' + ap + '>Aprobada</option><option value="rep"' + rep + '>Reprobada</option></select> (no cuenta en el promedio)';
+      }
+      filas += "<tr><td>" + m.nombre + "</td><td>" + m.creditos + "</td><td>" + celda + "</td>" +
         '<td id="estado-' + m.id + '"></td></tr>';
     }
     html += '<details><summary>Semestre ' + s + ' · promedio: <span id="prom-' + s + '">-</span></summary>' +
@@ -244,6 +362,21 @@ function guardarNota(id, casilla) {
   aprobadas = aprobadas.filter(function (x) { return x != id; });
   if (notas[id] !== undefined && notas[id] >= NOTA_MINIMA) {
     aprobadas.push(id);
+  }
+  dibujarMapa();
+  actualizarNotas();
+}
+
+// para la cátedra solo importa si aprobó o reprobó. se guarda 5 si aprobó y 0 si reprobó, solo para saber el estado
+function guardarResultado(id, valor) {
+  delete notas[id];
+  aprobadas = aprobadas.filter(function (x) { return x != id; });
+  if (valor == "ap") {
+    notas[id] = 5;
+    aprobadas.push(id);
+  }
+  if (valor == "rep") {
+    notas[id] = 0;
   }
   dibujarMapa();
   actualizarNotas();
@@ -295,6 +428,5 @@ function calificar() {
   document.getElementById("resultado").textContent = "Acertaste " + buenas + " de 2.";
 }
 
-dibujarCreditos();
-dibujarMapa();
-dibujarNotas();
+dibujarLibres();
+redibujarTodo();
