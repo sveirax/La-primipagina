@@ -8,7 +8,7 @@ var baseMaterias = [
   { id: "calcdif", nombre: "Cálculo diferencial", creditos: 4, semestre: 1, prereq: [], necesitaNivelacion: true },
   { id: "intro", nombre: "Introducción a las ciencias de la computación y la programación", creditos: 3, semestre: 1, prereq: [] },
 
-  { id: "sistnum", nombre: "Sistemas numéricos", creditos: 4, semestre: 2, prereq: [] },
+  { id: "sistnum", nombre: "Sistemas numéricos", creditos: 4, semestre: 2, prereq: ["fundmat"] },
   { id: "calcint", nombre: "Cálculo integral", creditos: 4, semestre: 2, prereq: ["calcdif"] },
   { id: "alglin", nombre: "Álgebra lineal básica", creditos: 4, semestre: 2, prereq: [] },
   { id: "poo", nombre: "Programación orientada a objetos", creditos: 3, semestre: 2, prereq: ["intro"] },
