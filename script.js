@@ -1,8 +1,6 @@
-// materias de la malla (acuerdo 487 de 2022). el inglés de nivelación no se incluye
 // prereq es la lista de materias que hay que aprobar antes
 // matbas solo aparece si el estudiante debe nivelar (soloNivelacion)
 // necesitaNivelacion: la materia exige matbas cuando el estudiante nivela
-// los 4 créditos de matbas son un supuesto, confirmar en el SIA
 // materias fijas de la malla. las de libre elección y la cátedra se agregan en armarMaterias
 var baseMaterias = [
   { id: "matbas", nombre: "Matemáticas básicas (nivelación)", creditos: 4, semestre: 1, prereq: [], soloNivelacion: true },
