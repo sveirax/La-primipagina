@@ -6,7 +6,7 @@ var baseMaterias = [
   { id: "matbas", nombre: "Matemáticas básicas (nivelación)", creditos: 4, semestre: 1, prereq: [], soloNivelacion: true },
   { id: "fundmat", nombre: "Fundamentos de matemáticas", creditos: 4, semestre: 1, prereq: [], necesitaNivelacion: true },
   { id: "calcdif", nombre: "Cálculo diferencial", creditos: 4, semestre: 1, prereq: [], necesitaNivelacion: true },
-  { id: "intro", nombre: "Introducción a la computación y la programación", creditos: 3, semestre: 1, prereq: [] },
+  { id: "intro", nombre: "Introducción a las ciencias de la computación y la programación", creditos: 3, semestre: 1, prereq: [] },
 
   { id: "sistnum", nombre: "Sistemas numéricos", creditos: 4, semestre: 2, prereq: [] },
   { id: "calcint", nombre: "Cálculo integral", creditos: 4, semestre: 2, prereq: ["calcdif"] },
