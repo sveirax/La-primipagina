@@ -13,7 +13,7 @@ var baseMaterias = [
   { id: "alglin", nombre: "Álgebra lineal básica", creditos: 4, semestre: 2, prereq: [] },
   { id: "poo", nombre: "Programación orientada a objetos", creditos: 3, semestre: 2, prereq: ["intro"] },
 
-  { id: "conjuntos", nombre: "Teoría de conjuntos", creditos: 4, semestre: 3, prereq: [] },
+  { id: "conjuntos", nombre: "Teoría de conjuntos", creditos: 4, semestre: 3, prereq: ["sistnum"] },
   { id: "calcvec", nombre: "Cálculo vectorial", creditos: 4, semestre: 3, prereq: ["calcint"] },
   { id: "prob", nombre: "Probabilidad", creditos: 4, semestre: 3, prereq: ["calcint"] },
   { id: "estruct", nombre: "Estructura de datos", creditos: 3, semestre: 3, prereq: ["poo"] },
@@ -423,7 +423,7 @@ function calificar() {
       buenas++;
     }
   }
-  document.getElementById("resultado").textContent = "Acertaste " + buenas + " de 2.";
+  document.getElementById("resultado").textContent = "Acertaste " + buenas + " de 8.";
 }
 
 dibujarLibres();
